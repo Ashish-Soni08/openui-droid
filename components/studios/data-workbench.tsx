@@ -150,19 +150,19 @@ export function DataWorkbench({
   };
 
   return (
-    <Card className="border-border/80 shadow-sm" data-studio="DataWorkbench">
-      <CardHeader className="border-b border-border/60 pb-3">
+    <Card className="surface-raised border-0 ring-0" data-studio="DataWorkbench">
+      <CardHeader className="border-b border-border/70 pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="gap-1 font-mono text-[11px]">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="secondary" className="gap-1 whitespace-nowrap font-mono text-[11px]">
                 <Table2 className="size-3" />
                 Data Workbench
               </Badge>
-              <Badge variant="outline" className="font-mono text-[11px]">
+              <Badge variant="outline" className="whitespace-nowrap font-mono text-[11px]">
                 {sourceName}
               </Badge>
-              <Badge variant="outline" className="font-mono text-[11px]">
+              <Badge variant="outline" className="whitespace-nowrap font-mono text-[11px] tabular-nums">
                 {processedRows.length} / {rows.length} rows
               </Badge>
             </div>
@@ -230,8 +230,10 @@ export function DataWorkbench({
             <div className="flex flex-wrap items-center gap-2">
               <Input
                 aria-label="Filter rows"
-                className="h-8 w-48"
-                placeholder="Filter rows..."
+                spellCheck={false}
+                autoComplete="off"
+                className="h-8 w-48 text-base md:text-xs"
+                placeholder="Filter rows…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -370,8 +372,8 @@ export function DataWorkbench({
                     <span className="truncate font-mono text-[11px]">{rowLabel}</span>
                     <div className="h-4 overflow-hidden rounded bg-muted">
                       <div
-                        className={`h-full rounded transition-all ${barTone}`}
-                        style={{ width: `${widthPct}%` }}
+                        className={`h-full w-full origin-left rounded transition-transform duration-200 ease-out ${barTone}`}
+                        style={{ transform: `scaleX(${widthPct / 100})` }}
                       />
                     </div>
                     <span className="text-right font-mono text-[11px] tabular-nums">

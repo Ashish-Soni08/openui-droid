@@ -79,20 +79,20 @@ export function ImageInspector({
   };
 
   return (
-    <Card className="border-border/80 shadow-sm" data-studio="ImageInspector">
-      <CardHeader className="border-b border-border/60 pb-3">
+    <Card className="surface-raised border-0 ring-0" data-studio="ImageInspector">
+      <CardHeader className="border-b border-border/70 pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="gap-1 font-mono text-[11px]">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="secondary" className="gap-1 whitespace-nowrap font-mono text-[11px]">
                 <ImageIcon className="size-3" />
                 Image Inspector
               </Badge>
-              <Badge variant="outline" className="font-mono text-[11px]">
+              <Badge variant="outline" className="whitespace-nowrap font-mono text-[11px]">
                 @ui-sdk/react ImageCropper
               </Badge>
-              <Badge variant="outline" className="font-mono text-[11px]">
-                {pins.length} AI pins
+              <Badge variant="outline" className="whitespace-nowrap font-mono text-[11px] tabular-nums">
+                {pins.length} pins
               </Badge>
             </div>
             <CardTitle className="text-base">{title}</CardTitle>
@@ -149,7 +149,7 @@ export function ImageInspector({
                   value={[zoom]}
                   onValueChange={(v) => setZoom(Array.isArray(v) ? (v[0] ?? 100) : Number(v))}
                 />
-                <span className="w-10 font-mono text-xs text-muted-foreground">{zoom}%</span>
+                <span className="w-10 font-mono text-xs text-muted-foreground tabular-nums">{zoom}%</span>
               </div>
             )}
           </div>
@@ -166,7 +166,7 @@ export function ImageInspector({
                   <img
                     src={src}
                     alt={title}
-                    className="block h-auto w-full select-none"
+                    className="block h-auto w-full select-none outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                     draggable={false}
                   />
                   {pins.map((pin, index) => {
@@ -221,7 +221,7 @@ export function ImageInspector({
                         </span>
                         <Badge
                           variant={pin.severity === "critical" ? "destructive" : "outline"}
-                          className="font-mono text-[10px]"
+                          className="shrink-0 whitespace-nowrap font-mono text-[10px] tabular-nums"
                         >
                           {pin.xPct}%, {pin.yPct}%
                         </Badge>
@@ -288,7 +288,7 @@ export function ImageInspector({
                     <FlipHorizontal2 className="size-3.5" />
                     Flip
                   </ImageCropperFlip>
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                     {Math.round(cropRect.width)}×{Math.round(cropRect.height)}px @ (
                     {Math.round(cropRect.x)}, {Math.round(cropRect.y)})
                   </span>

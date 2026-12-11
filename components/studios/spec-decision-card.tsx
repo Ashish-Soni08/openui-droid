@@ -88,8 +88,8 @@ export function SpecDecisionCard({
   };
 
   return (
-    <Card className="border-border/80 shadow-sm" data-studio="SpecDecisionCard">
-      <CardHeader className="border-b border-border/60 pb-3">
+    <Card className="surface-raised border-0 ring-0" data-studio="SpecDecisionCard">
+      <CardHeader className="border-b border-border/70 pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -125,10 +125,10 @@ export function SpecDecisionCard({
                 type="button"
                 aria-label={`Select architecture option ${opt.title}`}
                 onClick={() => setSelectedOption(opt.id)}
-                className={`flex flex-col justify-between rounded-lg border p-3 text-left transition-all ${
+                className={`flex flex-col justify-between rounded-lg border p-3 text-left transition-colors duration-150 ease-out ${
                   active
-                    ? "border-primary bg-primary/5 ring-1 ring-primary"
-                    : "border-border/70 hover:bg-muted/40"
+                    ? "border-foreground/60 bg-accent/60"
+                    : "border-border/75 hover:bg-muted/45"
                 }`}
               >
                 <div className="space-y-1.5">
@@ -196,8 +196,10 @@ export function SpecDecisionCard({
         <div className="flex flex-wrap items-center gap-2">
           <Input
             aria-label="Spec approval note"
-            className="flex-1 min-w-56"
-            placeholder="Optional approval note or constraint for Droid..."
+            spellCheck={false}
+            autoComplete="off"
+            className="flex-1 min-w-56 text-base md:text-sm"
+            placeholder="Optional approval note or constraint for Droid…"
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
