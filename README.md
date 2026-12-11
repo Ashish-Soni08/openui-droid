@@ -1,21 +1,45 @@
-# Next.js template
+# openui-droid
 
-This is a Next.js template with shadcn/ui.
+**Burn The Chat — Application Track Entry**
 
-## Adding components
+`openui-droid` turns **Factory Droid** into a multimodal, generative-UI workspace built with **OpenUI Lang** (`@openuidev/react-lang`, `@openuidev/lang-core`, `@openuidev/intelligent-ui-library`), **shadcn/ui (`--base ui-sdk`)** backed by `@ui-sdk/react` primitives + `createAgent()`, and **`@factory/droid-sdk/node`**.
 
-To add components to your app, run the following command:
+Instead of dumping walls of markdown into a narrow chat column, dropping a file or asking Droid streams the exact interactive studio for the job — and Droid can inspect and drive mounted UI controls directly through `@ui-sdk/react/agent`.
+
+## Multimodal Studios
+
+| Modality | Studio Component | Interactive Capabilities |
+| --- | --- | --- |
+| **PDF** (`.pdf`) | `PdfAnnotator` | Real `pdfjs-dist` canvas rendering, clickable AI highlights with page jumping, severity filtering, user-added highlights, JSON export |
+| **Code & Git Diffs** | `DiffReviewStudio` + `SpecDecisionCard` | Side-by-side hunk diffs, severity/queue filters, one-click Apply Fix / Add Test / Dismiss, RFC architecture sign-off gates |
+| **Images** (`.png`/`.jpg`/`.webp`) | `ImageInspector` | Pan/zoom inspector, clickable AI coordinate pins, click-to-pin, and `@ui-sdk/react/image-cropper` rotate/flip/crop viewport |
+| **Data** (`.csv`/`.tsv`/`.json`/`.xlsx`) | `DataWorkbench` | Sortable/filterable table, interactive metric bar chart, column profiler (`min`/`max`/`mean`/`p95`), filtered CSV export |
+| **Video** (`.mp4`/`.webm`) | `VideoStudio` | HTML5 `<video>`, clickable chapter timeline, range handles, real server-side `ffmpeg` MP4 clip extraction |
+| **Audio** (`.wav`/`.mp3`) | `AudioWorkbench` | `wavesurfer.js` waveform (with canvas fallback), clickable synced transcript, playback rate, server-side `ffmpeg` clip export |
+
+## Live Agent UI Control (`createAgent()`)
+
+Every studio uses `shadcn/ui --base ui-sdk` controls (`Tabs`, `Select`, `Slider`, `Switch`, `Input`, `Button`, `ImageCropper`). The client mounts `createAgent()` from `@ui-sdk/react/agent` so Droid and the top **Agent UI Control** bar can call `agent.snapshot()` and `agent.act({ steps })` to drive filters, tabs, zoom sliders, and page navigation directly.
+
+## Quick Start
 
 ```bash
-npx shadcn@latest add button
+npm install --legacy-peer-deps
+npm run generate   # compiles src/lib/openui-library.tsx -> src/generated/spec.json
+npm run dev
 ```
 
-This will place the ui components in the `components` directory.
+Open [http://localhost:3000](http://localhost:3000).
 
-## Using components
+- **Zero-Setup Interactive Demo Mode (default when `FACTORY_API_KEY` is unset):** Explore every studio immediately using bundled samples in `public/samples/` or by dropping your own files onto the workspace.
+- **Live Local Factory Droid Mode:** Copy `.env.example` to `.env.local`, set `FACTORY_API_KEY`, and toggle off Interactive Demo Mode in the left rail to run real `@factory/droid-sdk/node` sessions with in-process SDK MCP tools (`inspect_pdf_file`, `profile_tabular_data`, `media_probe_and_clip`, `repo_git_diff`) and parser-guided OpenUI retry.
 
-To use the components in your app, import them as follows:
+## Scripts
 
-```tsx
-import { Button } from "@/components/ui/button";
+```bash
+npm run generate   # Regenerate src/generated/spec.json from src/lib/openui-library.tsx
+npm run typecheck  # TypeScript check
+npm run lint       # ESLint
+npm run test       # Vitest unit tests (modality router, OpenUI validator/retry, agent bridge)
+npm run build      # Production Next.js build
 ```

@@ -118,14 +118,34 @@
     --sidebar-ring: oklch(0.556 0 0);
 }
 
+:root {
+  --z-dropdown: 100;
+  --z-overlay: 200;
+  --z-tooltip: 300;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
     @apply bg-background text-foreground;
-    }
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
   html {
     @apply font-sans;
-    }
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.code-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.code-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--foreground) 18%, transparent);
+  border-radius: 4px;
 }

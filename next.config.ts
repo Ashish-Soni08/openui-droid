@@ -1,5 +1,7 @@
-import type { NextConfig } from "next"
+import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {}
+const nextConfig: NextConfig = {
+  serverExternalPackages: ["@factory/droid-sdk", "pdfjs-dist", "xlsx"],
+};
 
-export default nextConfig
+export default nextConfig;

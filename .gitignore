@@ -18,6 +18,9 @@
 # production
 /build
 
+# runtime uploads & ffmpeg clips
+/.openui-uploads/
+
 # misc
 .DS_Store
 *.pem
@@ -26,10 +29,11 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
+.pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env*
+!.env.example
 
 # vercel
 .vercel
