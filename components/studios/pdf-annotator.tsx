@@ -47,22 +47,26 @@ export interface PdfAnnotatorProps {
   highlights?: PdfHighlight[];
 }
 
-const COLOR_STYLES: Record<string, { box: string; pill: string }> = {
+const COLOR_STYLES: Record<string, { box: string; pill: string; tag: string }> = {
   amber: {
-    box: "border-amber-500/80 bg-amber-400/25 hover:bg-amber-400/35",
-    pill: "bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/30",
+    box: "border-amber-500/75 bg-amber-400/14 hover:bg-amber-400/22",
+    pill: "bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25",
+    tag: "bg-amber-950/90 text-amber-100",
   },
   rose: {
-    box: "border-rose-500/85 bg-rose-500/22 hover:bg-rose-500/32",
-    pill: "bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/30",
+    box: "border-rose-500/75 bg-rose-500/14 hover:bg-rose-500/22",
+    pill: "bg-rose-500/12 text-rose-700 dark:text-rose-300 border-rose-500/25",
+    tag: "bg-rose-950/90 text-rose-100",
   },
   sky: {
-    box: "border-sky-500/80 bg-sky-400/22 hover:bg-sky-400/32",
-    pill: "bg-sky-500/15 text-sky-600 dark:text-sky-300 border-sky-500/30",
+    box: "border-sky-500/75 bg-sky-500/14 hover:bg-sky-500/22",
+    pill: "bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25",
+    tag: "bg-sky-950/90 text-sky-100",
   },
   emerald: {
-    box: "border-emerald-500/80 bg-emerald-400/22 hover:bg-emerald-400/32",
-    pill: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/30",
+    box: "border-emerald-500/75 bg-emerald-500/14 hover:bg-emerald-500/22",
+    pill: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+    tag: "bg-emerald-950/90 text-emerald-100",
   },
 };
 
@@ -84,7 +88,9 @@ export function PdfAnnotator({
     () => [...initialHighlights, ...userHighlights],
     [initialHighlights, userHighlights],
   );
-  const [selectedId, setSelectedId] = React.useState<string | null>(initialHighlights[0]?.id ?? null);
+  const [selectedId, setSelectedId] = React.useState<string | null>(
+    initialHighlights[0]?.id ?? null,
+  );
   const [newLabel, setNewLabel] = React.useState("");
   const [newNote, setNewNote] = React.useState("");
   const [renderStatus, setRenderStatus] = React.useState<"loading" | "ready" | "error">("loading");
@@ -115,7 +121,7 @@ export function PdfAnnotator({
         const pdfPage = await pdf.getPage(safePage);
         if (cancelled) return;
 
-        const scale = (zoom / 100) * 1.2;
+        const scale = (zoom / 100) * 1.18;
         const viewport = pdfPage.getViewport({ scale });
         const canvas = canvasRef.current;
         if (!canvas) return;
@@ -167,19 +173,20 @@ export function PdfAnnotator({
   const selectedHighlight =
     filteredHighlights.find((h) => h.id === selectedId) ?? pageHighlights[0] ?? null;
 
-  const handleAddHighlight = () => {
+  const handleAddHighlight = (e: React.FormEvent) => {
+    e.preventDefault();
     if (!newLabel.trim()) return;
     const item: PdfHighlight = {
       id: `user-${Date.now()}`,
       page,
       label: newLabel.trim(),
-      note: newNote.trim() || "User-added review annotation",
+      note: newNote.trim() || "Reviewer annotation",
       severity: "info",
       color: "emerald",
-      topPct: 24 + ((pageHighlights.length * 14) % 52),
-      leftPct: 7,
-      widthPct: 86,
-      heightPct: 10,
+      topPct: 24 + ((pageHighlights.length * 14) % 48),
+      leftPct: 7.2,
+      widthPct: 85.5,
+      heightPct: 8.5,
     };
     setUserHighlights((prev) => [...prev, item]);
     setSelectedId(item.id);
@@ -214,28 +221,28 @@ export function PdfAnnotator({
   };
 
   return (
-    <Card className="border-border/80 shadow-sm" data-studio="PdfAnnotator">
-      <CardHeader className="border-b border-border/60 pb-3">
+    <Card className="surface-raised border-0 ring-0" data-studio="PdfAnnotator">
+      <CardHeader className="border-b border-border/70 pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="gap-1 font-mono text-[11px]">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="secondary" className="gap-1 whitespace-nowrap font-mono text-[11px]">
                 <FileText className="size-3" />
                 PDF Annotator
               </Badge>
-              <Badge variant="outline" className="font-mono text-[11px]">
+              <Badge variant="outline" className="whitespace-nowrap font-mono text-[11px] tabular-nums">
                 Page {page} / {numPages}
               </Badge>
-              <Badge variant="outline" className="font-mono text-[11px]">
+              <Badge variant="outline" className="whitespace-nowrap font-mono text-[11px] tabular-nums">
                 {filteredHighlights.length} highlights
               </Badge>
             </div>
-            <CardTitle className="text-base">{title}</CardTitle>
+            <CardTitle className="text-base tracking-tight">{title}</CardTitle>
             <CardDescription className="text-xs">
-              Real PDF.js canvas with clickable AI highlight regions, severity filtering, and user annotations.
+              PDF.js canvas with clickable highlight regions, severity filtering, and reviewer pins.
             </CardDescription>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Select
               aria-label="Highlight severity filter"
               value={severityFilter}
@@ -254,6 +261,7 @@ export function PdfAnnotator({
             <Button
               size="sm"
               variant="outline"
+              className="active:scale-[0.97] transition-transform duration-150 ease-out"
               aria-label="Export PDF annotations"
               onClick={handleExport}
             >
@@ -264,7 +272,7 @@ export function PdfAnnotator({
         </div>
       </CardHeader>
 
-      <CardContent className="pt-4">
+      <CardContent className="pt-3.5">
         <Tabs
           value={activeTab}
           onValueChange={(val) => setActiveTab(val ?? "document")}
@@ -273,7 +281,9 @@ export function PdfAnnotator({
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <TabsList>
               <TabsTrigger value="document">Document Canvas</TabsTrigger>
-              <TabsTrigger value="annotations">All Annotations ({filteredHighlights.length})</TabsTrigger>
+              <TabsTrigger value="annotations" className="tabular-nums">
+                All Annotations ({filteredHighlights.length})
+              </TabsTrigger>
             </TabsList>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -287,7 +297,7 @@ export function PdfAnnotator({
                 >
                   <ChevronLeft className="size-4" />
                 </Button>
-                <span className="min-w-16 text-center font-mono text-xs text-muted-foreground">
+                <span className="min-w-16 text-center font-mono text-xs text-muted-foreground tabular-nums">
                   p. {page} / {numPages}
                 </span>
                 <Button
@@ -312,18 +322,20 @@ export function PdfAnnotator({
                   value={[zoom]}
                   onValueChange={(v) => setZoom(Array.isArray(v) ? (v[0] ?? 100) : Number(v))}
                 />
-                <span className="w-10 font-mono text-xs text-muted-foreground">{zoom}%</span>
+                <span className="w-10 font-mono text-xs text-muted-foreground tabular-nums">
+                  {zoom}%
+                </span>
               </div>
             </div>
           </div>
 
           <TabsContent value="document" className="mt-0">
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="relative overflow-auto rounded-lg border border-border/70 bg-muted/40 p-4">
-                <div className="relative mx-auto w-fit shadow-md">
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_328px]">
+              <div className="code-scroll relative overflow-auto rounded-lg border border-border/80 bg-muted/45 p-3.5">
+                <div className="relative mx-auto w-fit">
                   <canvas
                     ref={canvasRef}
-                    className="block rounded-sm bg-white"
+                    className="block rounded-[4px] bg-white outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
                     data-testid="pdf-canvas"
                   />
                   {renderStatus === "ready" &&
@@ -338,15 +350,17 @@ export function PdfAnnotator({
                           aria-label={`Highlight ${hl.label}`}
                           style={{
                             top: `${hl.topPct ?? 24}%`,
-                            left: `${hl.leftPct ?? 7}%`,
-                            width: `${hl.widthPct ?? 86}%`,
-                            height: `${hl.heightPct ?? 12}%`,
+                            left: `${hl.leftPct ?? 7.2}%`,
+                            width: `${hl.widthPct ?? 85.5}%`,
+                            height: `${hl.heightPct ?? 9}%`,
                           }}
-                          className={`absolute cursor-pointer rounded border-2 transition-all ${style.box} ${
-                            isSelected ? "ring-2 ring-primary ring-offset-1" : ""
+                          className={`absolute cursor-pointer rounded-[3px] border transition-colors duration-150 ease-out ${style.box} ${
+                            isSelected ? "ring-2 ring-foreground/80 ring-offset-1 ring-offset-white" : ""
                           }`}
                         >
-                          <span className="absolute -top-5 left-0 rounded bg-background/95 px-1.5 py-0.5 text-[10px] font-medium text-foreground shadow-sm ring-1 ring-border">
+                          <span
+                            className={`pointer-events-none absolute -top-5 right-0 whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[10px] font-medium shadow-xs ${style.tag}`}
+                          >
                             {hl.label}
                           </span>
                         </button>
@@ -355,8 +369,8 @@ export function PdfAnnotator({
                 </div>
 
                 {renderStatus === "loading" && (
-                  <div className="mt-3 text-center text-xs text-muted-foreground">
-                    Rendering PDF page {page}...
+                  <div className="mt-3 text-center text-xs text-muted-foreground tabular-nums">
+                    Rendering PDF page {page}…
                   </div>
                 )}
                 {renderStatus === "error" && (
@@ -367,17 +381,17 @@ export function PdfAnnotator({
               </div>
 
               <div className="flex flex-col gap-3">
-                <div className="rounded-lg border border-border/70 bg-card p-3">
-                  <div className="mb-2 flex items-center justify-between">
+                <div className="rounded-lg border border-border/80 bg-card p-3">
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 text-xs font-semibold">
                       <Highlighter className="size-3.5 text-amber-500" />
-                      AI & User Highlights
+                      Highlights
                     </span>
-                    <span className="font-mono text-[11px] text-muted-foreground">
+                    <span className="font-mono text-[10px] text-muted-foreground">
                       Click to jump
                     </span>
                   </div>
-                  <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                  <div className="code-scroll max-h-76 space-y-2 overflow-y-auto pr-1">
                     {filteredHighlights.map((hl) => {
                       const style = COLOR_STYLES[hl.color ?? "amber"] ?? COLOR_STYLES.amber;
                       const active = selectedHighlight?.id === hl.id;
@@ -389,23 +403,25 @@ export function PdfAnnotator({
                             setPage(hl.page);
                             setSelectedId(hl.id);
                           }}
-                          className={`w-full rounded-md border p-2.5 text-left transition-colors ${
+                          className={`w-full rounded-md border p-2.5 text-left transition-colors duration-150 ease-out ${
                             active
-                              ? "border-primary bg-primary/5"
-                              : "border-border/70 hover:bg-muted/50"
+                              ? "border-foreground/50 bg-accent/60"
+                              : "border-border/75 hover:bg-muted/50"
                           }`}
                         >
-                          <div className="mb-1 flex items-center justify-between gap-2">
-                            <span className="text-xs font-medium">{hl.label}</span>
+                          <div className="mb-1 flex items-start justify-between gap-2">
+                            <span className="min-w-0 text-xs font-medium leading-snug">
+                              {hl.label}
+                            </span>
                             <span
-                              className={`rounded-full border px-1.5 py-0.5 font-mono text-[10px] ${style.pill}`}
+                              className={`shrink-0 whitespace-nowrap rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${style.pill}`}
                             >
                               p.{hl.page} · {hl.severity ?? "info"}
                             </span>
                           </div>
                           <p className="text-xs leading-relaxed text-muted-foreground">{hl.note}</p>
                           {hl.quote && (
-                            <p className="mt-1.5 border-l-2 border-border pl-2 font-mono text-[11px] text-foreground/80">
+                            <p className="mt-1.5 border-l-2 border-border pl-2 font-mono text-[11px] leading-snug text-foreground/80">
                               “{hl.quote}”
                             </p>
                           )}
@@ -413,41 +429,62 @@ export function PdfAnnotator({
                       );
                     })}
                     {filteredHighlights.length === 0 && (
-                      <p className="py-4 text-center text-xs text-muted-foreground">
+                      <p className="py-6 text-center text-xs text-muted-foreground">
                         No highlights match the current filter.
                       </p>
                     )}
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-border/70 bg-muted/30 p-3 space-y-2">
-                  <div className="text-xs font-semibold">Add highlight on page {page}</div>
+                <form
+                  onSubmit={handleAddHighlight}
+                  className="rounded-lg border border-border/80 bg-muted/30 p-3 space-y-2"
+                >
+                  <div className="text-xs font-semibold tabular-nums">
+                    Add highlight on page {page}
+                  </div>
+                  <label htmlFor="pdf-hl-title" className="sr-only">
+                    New highlight title
+                  </label>
                   <Input
+                    id="pdf-hl-title"
                     aria-label="New highlight title"
-                    placeholder="Highlight title (e.g., Redis TTL risk)"
+                    spellCheck={false}
+                    autoComplete="off"
+                    className="text-base md:text-xs"
+                    placeholder="Title (e.g., Redis TTL risk)"
                     value={newLabel}
                     onChange={(e) => setNewLabel(e.target.value)}
                   />
+                  <label htmlFor="pdf-hl-note" className="sr-only">
+                    New highlight note
+                  </label>
                   <Input
+                    id="pdf-hl-note"
                     aria-label="New highlight note"
-                    placeholder="Reviewer note..."
+                    spellCheck={false}
+                    autoComplete="off"
+                    className="text-base md:text-xs"
+                    placeholder="Reviewer note…"
                     value={newNote}
                     onChange={(e) => setNewNote(e.target.value)}
                   />
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 pt-0.5">
                     <Button
+                      type="submit"
                       size="sm"
-                      className="flex-1"
+                      className="flex-1 active:scale-[0.97] transition-transform duration-150 ease-out"
                       aria-label="Add PDF highlight"
-                      onClick={handleAddHighlight}
                     >
                       <Plus className="size-3.5" />
                       Pin to Page {page}
                     </Button>
                     {selectedHighlight && (
                       <Button
+                        type="button"
                         size="sm"
                         variant="secondary"
+                        className="active:scale-[0.97] transition-transform duration-150 ease-out"
                         aria-label="Ask Droid about selected highlight"
                         onClick={() =>
                           triggerAction(
@@ -461,11 +498,14 @@ export function PdfAnnotator({
                     )}
                   </div>
                   {exportStatus && (
-                    <p className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                    <p
+                      role="status"
+                      className="text-[11px] text-emerald-700 dark:text-emerald-400"
+                    >
                       {exportStatus}
                     </p>
                   )}
-                </div>
+                </form>
               </div>
             </div>
           </TabsContent>
@@ -475,15 +515,18 @@ export function PdfAnnotator({
               {filteredHighlights.map((hl) => (
                 <div
                   key={hl.id}
-                  className="rounded-lg border border-border/70 bg-card p-3 space-y-1.5"
+                  className="rounded-lg border border-border/80 bg-card p-3 space-y-1.5"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium">{hl.label}</span>
-                    <Badge variant={hl.severity === "critical" ? "destructive" : "secondary"}>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="min-w-0 text-sm font-medium leading-snug">{hl.label}</span>
+                    <Badge
+                      variant={hl.severity === "critical" ? "destructive" : "secondary"}
+                      className="shrink-0 whitespace-nowrap tabular-nums"
+                    >
                       Page {hl.page} · {hl.severity ?? "info"}
                     </Badge>
                   </div>
-                  <p className="text-xs text-muted-foreground">{hl.note}</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{hl.note}</p>
                   <Button
                     size="xs"
                     variant="outline"

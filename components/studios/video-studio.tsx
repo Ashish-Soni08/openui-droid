@@ -122,19 +122,19 @@ export function VideoStudio({
   };
 
   return (
-    <Card className="border-border/80 shadow-sm" data-studio="VideoStudio">
-      <CardHeader className="border-b border-border/60 pb-3">
+    <Card className="surface-raised border-0 ring-0" data-studio="VideoStudio">
+      <CardHeader className="border-b border-border/70 pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="gap-1 font-mono text-[11px]">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="secondary" className="gap-1 whitespace-nowrap font-mono text-[11px]">
                 <Clapperboard className="size-3" />
                 Video Studio
               </Badge>
-              <Badge variant="outline" className="font-mono text-[11px]">
+              <Badge variant="outline" className="whitespace-nowrap font-mono text-[11px] tabular-nums">
                 {fmt(currentTime)} / {fmt(duration)}
               </Badge>
-              <Badge variant="outline" className="font-mono text-[11px]">
+              <Badge variant="outline" className="whitespace-nowrap font-mono text-[11px] tabular-nums">
                 {chapters.length} chapters
               </Badge>
             </div>
@@ -159,7 +159,7 @@ export function VideoStudio({
       <CardContent className="space-y-4 pt-4">
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-3">
-            <div className="overflow-hidden rounded-lg border border-border/70 bg-black">
+            <div className="overflow-hidden rounded-lg bg-black outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10">
               <video
                 ref={videoRef}
                 src={src}
@@ -201,7 +201,7 @@ export function VideoStudio({
                     <SkipForward className="size-3.5" />
                   </Button>
                 </div>
-                <span className="font-mono text-xs text-muted-foreground">
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
                   Clip Window: {clipRange[0].toFixed(1)}s → {clipRange[1].toFixed(1)}s
                 </span>
               </div>
@@ -287,38 +287,37 @@ export function VideoStudio({
               return (
                 <div
                   key={ch.id}
-                  onClick={() => selectChapter(ch)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") selectChapter(ch);
-                  }}
-                  className={`cursor-pointer rounded-lg border p-2.5 transition-colors ${
+                  className={`rounded-lg border p-2.5 transition-colors duration-150 ease-out ${
                     active
-                      ? "border-primary bg-primary/5"
-                      : "border-border/70 hover:bg-muted/50"
+                      ? "border-foreground/50 bg-accent/60"
+                      : "border-border/75 hover:bg-muted/45"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold">{ch.title}</span>
-                    <Badge
-                      variant={ch.severity === "critical" ? "destructive" : "outline"}
-                      className="font-mono text-[10px]"
-                    >
-                      {fmt(ch.startSec)}–{fmt(ch.endSec)}
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">{ch.summary}</p>
+                  <button
+                    type="button"
+                    onClick={() => selectChapter(ch)}
+                    className="w-full text-left"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 truncate text-xs font-semibold">{ch.title}</span>
+                      <Badge
+                        variant={ch.severity === "critical" ? "destructive" : "outline"}
+                        className="shrink-0 whitespace-nowrap font-mono text-[10px] tabular-nums"
+                      >
+                        {fmt(ch.startSec)}–{fmt(ch.endSec)}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{ch.summary}</p>
+                  </button>
                   <Button
                     size="xs"
                     variant="ghost"
                     className="mt-1.5"
-                    onClick={(e) => {
-                      e.stopPropagation();
+                    onClick={() =>
                       triggerAction(
                         `Analyze video chapter "${ch.title}" (${fmt(ch.startSec)}–${fmt(ch.endSec)}): ${ch.summary}`,
-                      );
-                    }}
+                      )
+                    }
                   >
                     <ArrowUpRight className="size-3" />
                     Inspect Chapter

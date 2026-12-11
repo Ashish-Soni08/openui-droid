@@ -246,21 +246,23 @@ export function AudioWorkbench({
     if (!search.trim()) return segments;
     const q = search.toLowerCase();
     return segments.filter(
-      (s) => s.text.toLowerCase().includes(q) || s.speaker.toLowerCase().includes(q),
+      (s) =>
+        (s.text ?? "").toLowerCase().includes(q) ||
+        (s.speaker ?? "").toLowerCase().includes(q),
     );
   }, [segments, search]);
 
   return (
-    <Card className="border-border/80 shadow-sm" data-studio="AudioWorkbench">
-      <CardHeader className="border-b border-border/60 pb-3">
+    <Card className="surface-raised border-0 ring-0" data-studio="AudioWorkbench">
+      <CardHeader className="border-b border-border/70 pb-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Badge variant="secondary" className="gap-1 font-mono text-[11px]">
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="secondary" className="gap-1 whitespace-nowrap font-mono text-[11px]">
                 <AudioWaveform className="size-3" />
                 Audio Workbench
               </Badge>
-              <Badge variant="outline" className="font-mono text-[11px]">
+              <Badge variant="outline" className="whitespace-nowrap font-mono text-[11px] tabular-nums">
                 {formatTime(currentTime)} / {formatTime(duration)}
               </Badge>
             </div>
@@ -339,7 +341,7 @@ export function AudioWorkbench({
             </Button>
 
             <div className="flex flex-1 min-w-48 items-center gap-3">
-              <span className="font-mono text-[11px] text-muted-foreground whitespace-nowrap">
+              <span className="font-mono text-[11px] text-muted-foreground whitespace-nowrap tabular-nums">
                 Trim: {formatTime(trimRange[0])} – {formatTime(trimRange[1])}
               </span>
               <Slider
@@ -385,8 +387,10 @@ export function AudioWorkbench({
             <span className="text-xs font-semibold">Synced Transcript ({filteredSegments.length})</span>
             <Input
               aria-label="Filter transcript"
-              className="w-60"
-              placeholder="Search speaker or phrase..."
+              spellCheck={false}
+              autoComplete="off"
+              className="w-60 text-base md:text-xs"
+              placeholder="Search speaker or phrase…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -398,54 +402,49 @@ export function AudioWorkbench({
               return (
                 <div
                   key={seg.id}
-                  onClick={() => {
-                    seekTo(seg.startSec);
-                    setTrimRange([seg.startSec, seg.endSec]);
-                  }}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      seekTo(seg.startSec);
-                      setTrimRange([seg.startSec, seg.endSec]);
-                    }
-                  }}
-                  className={`cursor-pointer rounded-lg border p-2.5 transition-colors ${
+                  className={`flex items-start justify-between gap-3 rounded-lg border p-2.5 transition-colors duration-150 ease-out ${
                     isCurrent
-                      ? "border-primary bg-primary/8"
-                      : "border-border/70 hover:bg-muted/50"
+                      ? "border-foreground/50 bg-accent/60"
+                      : "border-border/75 hover:bg-muted/45"
                   }`}
                 >
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[11px] text-primary">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      seekTo(seg.startSec);
+                      setTrimRange([seg.startSec, seg.endSec]);
+                    }}
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[11px] text-foreground tabular-nums">
                         {formatTime(seg.startSec)} – {formatTime(seg.endSec)}
                       </span>
                       <span className="text-xs font-semibold">{seg.speaker}</span>
                       {seg.tag && (
                         <Badge
                           variant={seg.tag === "risk" ? "destructive" : "secondary"}
-                          className="text-[10px] uppercase"
+                          className="whitespace-nowrap text-[10px] uppercase"
                         >
                           {seg.tag}
                         </Badge>
                       )}
                     </div>
-                    <Button
-                      size="xs"
-                      variant="ghost"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        triggerAction(
-                          `Create a follow-up ticket from transcript segment (${formatTime(seg.startSec)}): ${seg.speaker} said "${seg.text}"`,
-                        );
-                      }}
-                    >
-                      <ArrowUpRight className="size-3" />
-                      Action
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{seg.text}</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">{seg.text}</p>
+                  </button>
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    className="shrink-0"
+                    onClick={() =>
+                      triggerAction(
+                        `Create a follow-up ticket from transcript segment (${formatTime(seg.startSec)}): ${seg.speaker} said "${seg.text}"`,
+                      )
+                    }
+                  >
+                    <ArrowUpRight className="size-3" />
+                    Action
+                  </Button>
                 </div>
               );
             })}

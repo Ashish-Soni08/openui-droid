@@ -9,7 +9,6 @@ import { library as openuiLibrary } from "@/src/lib/openui-library";
 import { classifyFile, type Modality } from "@/lib/modality-router";
 import { getUiAgent, getUiSnapshot, runUiAgentCommand } from "@/lib/ui-agent";
 import type { UploadedFileMetadata } from "@/lib/file-store";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -24,15 +23,15 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import {
   AudioWaveform,
-  Bot,
   Clapperboard,
+  Code2,
+  Command,
   Cpu,
   FileCode2,
   FileText,
   FolderGit2,
   Image as ImageIcon,
   Layers,
-  Command,
   MessageSquarePlus,
   Moon,
   Paperclip,
@@ -43,6 +42,7 @@ import {
   Terminal,
   UploadCloud,
   Wand2,
+  X,
 } from "lucide-react";
 
 interface DroidModelOption {
@@ -82,7 +82,8 @@ const SAMPLE_PRESETS: SamplePreset[] = [
     id: "pdf",
     label: "PDF Annotator",
     badge: "RFC PDF",
-    prompt: "Review quarterly-architecture-brief.pdf and highlight SLO risks, security issues, and rollback gates.",
+    prompt:
+      "Review quarterly-architecture-brief.pdf and highlight SLO risks, security issues, and rollback gates.",
     agentHint: "filter to critical",
     icon: FileText,
   },
@@ -90,7 +91,8 @@ const SAMPLE_PRESETS: SamplePreset[] = [
     id: "code",
     label: "Diff Review + Spec",
     badge: "Git Diff",
-    prompt: "Review the checkout hardening git diff for security/reliability issues and prepare an architecture sign-off card.",
+    prompt:
+      "Review the checkout hardening git diff for security/reliability issues and prepare an architecture sign-off card.",
     agentHint: "filter to high severity",
     icon: FileCode2,
   },
@@ -98,7 +100,8 @@ const SAMPLE_PRESETS: SamplePreset[] = [
     id: "image",
     label: "Image Inspector",
     badge: "PNG Crop",
-    prompt: "Inspect telemetry-dashboard-ui.png, pin visual anomalies, and enable interactive cropping.",
+    prompt:
+      "Inspect telemetry-dashboard-ui.png, pin visual anomalies, and enable interactive cropping.",
     agentHint: "switch to crop mode",
     icon: ImageIcon,
   },
@@ -106,7 +109,8 @@ const SAMPLE_PRESETS: SamplePreset[] = [
     id: "data",
     label: "Data Workbench",
     badge: "CSV Grid",
-    prompt: "Profile api-latency-metrics.csv in a sortable/filterable DataWorkbench with a p99 latency chart.",
+    prompt:
+      "Profile api-latency-metrics.csv in a sortable/filterable DataWorkbench with a p99 latency chart.",
     agentHint: "switch to chart view",
     icon: Table2,
   },
@@ -114,7 +118,8 @@ const SAMPLE_PRESETS: SamplePreset[] = [
     id: "video",
     label: "Video Studio",
     badge: "MP4 ffmpeg",
-    prompt: "Open deploy-walkthrough.mp4 with clickable chapters and ffmpeg clip extraction.",
+    prompt:
+      "Open deploy-walkthrough.mp4 with clickable chapters and ffmpeg clip extraction.",
     agentHint: "extract clip",
     icon: Clapperboard,
   },
@@ -122,7 +127,8 @@ const SAMPLE_PRESETS: SamplePreset[] = [
     id: "audio",
     label: "Audio Workbench",
     badge: "WAV Wave",
-    prompt: "Load incident-standup.wav with interactive waveform, synced transcript, and trim export.",
+    prompt:
+      "Load incident-standup.wav with interactive waveform, synced transcript, and trim export.",
     agentHint: "filter rows security",
     icon: AudioWaveform,
   },
@@ -130,7 +136,8 @@ const SAMPLE_PRESETS: SamplePreset[] = [
     id: "spec",
     label: "Spec Decision",
     badge: "RFC Gates",
-    prompt: "Create an architecture SpecDecisionCard for RFC-2026-14 regional idempotency.",
+    prompt:
+      "Create an architecture SpecDecisionCard for RFC-2026-14 regional idempotency.",
     agentHint: "approve spec",
     icon: Layers,
   },
@@ -253,7 +260,10 @@ export function WorkspaceShell() {
                   openuiProgram: "",
                   toolTrace: [],
                   attachment: opts.attachment ?? t.attachment,
-                  updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                  updatedAt: new Date().toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
                 }
               : t,
           );
@@ -267,7 +277,10 @@ export function WorkspaceShell() {
             openuiProgram: "",
             attachment: opts.attachment ?? undefined,
             toolTrace: [],
-            updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            updatedAt: new Date().toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
           },
           ...prev,
         ];
@@ -275,7 +288,7 @@ export function WorkspaceShell() {
       setActiveThreadId(threadId);
       setAgentFeedback(null);
       setIsStreaming(true);
-      setStreamStatus("Connecting to workspace runtime...");
+      setStreamStatus("Streaming studio…");
 
       const snapshotSummary = getUiSnapshot()
         .slice(0, 12)
@@ -355,7 +368,11 @@ export function WorkspaceShell() {
                         ...t,
                         toolTrace: t.toolTrace.map((item) =>
                           item.name === evt.name
-                            ? { ...item, status: evt.ok === false ? "error" : "done", detail: evt.detail ?? item.detail }
+                            ? {
+                                ...item,
+                                status: evt.ok === false ? "error" : "done",
+                                detail: evt.detail ?? item.detail,
+                              }
                             : item,
                         ),
                       }
@@ -405,7 +422,7 @@ export function WorkspaceShell() {
 
   const handleFileUpload = async (file: File) => {
     const classified = classifyFile(file.name, file.size, file.type);
-    setStreamStatus(`Uploading ${file.name} (${classified.studioComponent})...`);
+    setStreamStatus(`Uploading ${file.name} (${classified.studioComponent})…`);
     const formData = new FormData();
     formData.append("file", file);
 
@@ -458,7 +475,9 @@ export function WorkspaceShell() {
     const res = await runUiAgentCommand(cmd);
     setAgentFeedback({
       ok: res.ok,
-      text: res.ok ? `Executed: ${res.description}` : `${res.description} ${res.error ?? ""}`.trim(),
+      text: res.ok
+        ? `Executed: ${res.description}`
+        : `${res.description} ${res.error ?? ""}`.trim(),
     });
     setAgentControls(getUiSnapshot());
     if (!cmdOverride) setAgentCommand("");
@@ -481,16 +500,18 @@ export function WorkspaceShell() {
       onDrop={handleDrop}
     >
       {/* Left Workspace Rail */}
-      <aside className="flex w-76 shrink-0 flex-col border-r border-border bg-sidebar text-sidebar-foreground">
-        <div className="flex items-center justify-between border-b border-sidebar-border px-4 py-3">
+      <aside className="flex w-72 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+        <div className="flex h-12 shrink-0 items-center justify-between border-b border-sidebar-border px-3.5">
           <div className="flex items-center gap-2">
-            <div className="flex size-7 items-center justify-center rounded-md bg-foreground text-background">
+            <div className="flex size-6 items-center justify-center rounded-md bg-foreground text-background">
               <Command className="size-3.5" />
             </div>
-            <div>
-              <div className="text-sm font-semibold tracking-tight leading-none">openui-droid</div>
-              <div className="mt-0.5 font-mono text-[10px] text-muted-foreground">
-                Burn The Chat · Factory Droid
+            <div className="min-w-0">
+              <div className="text-sm font-semibold tracking-tight leading-none">
+                openui-droid
+              </div>
+              <div className="mt-0.5 font-mono text-[10px] text-muted-foreground leading-none">
+                Factory Droid · OpenUI
               </div>
             </div>
           </div>
@@ -498,22 +519,27 @@ export function WorkspaceShell() {
           <Button
             size="icon-sm"
             variant="ghost"
+            className="relative before:absolute before:-inset-1.5 active:scale-[0.96] transition-transform duration-150 ease-out"
             aria-label="Toggle color theme"
+            title="Toggle light/dark theme (press D)"
             onClick={() => setTheme(openuiMode === "dark" ? "light" : "dark")}
           >
             {openuiMode === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </Button>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-3.5 py-3.5">
+        <div className="flex-1 space-y-3.5 overflow-y-auto px-3 py-3">
           {/* Interactive Demo Mode toggle */}
-          <div className="rounded-lg border border-sidebar-border bg-background/70 p-2.5 space-y-1.5">
+          <div className="rounded-lg border border-sidebar-border bg-card p-2.5 space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <Bot className="size-3.5 text-primary" />
-                <span className="text-xs font-semibold">Interactive Demo Mode</span>
-              </div>
+              <label
+                htmlFor="demo-mode-switch"
+                className="text-xs font-medium select-none cursor-pointer"
+              >
+                Interactive Demo Mode
+              </label>
               <Switch
+                id="demo-mode-switch"
                 aria-label="Interactive demo mode"
                 checked={demoMode}
                 onCheckedChange={(checked) => setDemoMode(checked)}
@@ -521,22 +547,28 @@ export function WorkspaceShell() {
             </div>
             <p className="text-[11px] leading-snug text-muted-foreground">
               {demoMode
-                ? "Zero-setup replay active: streams validated OpenUI studios with local sample & uploaded files."
+                ? "Zero-setup replay with bundled & dropped files."
                 : hasCredentials
-                  ? "Live @factory/droid-sdk daemon with in-process MCP tools."
-                  : "Set FACTORY_API_KEY in .env.local for live Droid SDK execution."}
+                  ? "Live @factory/droid-sdk with in-process MCP tools."
+                  : "Add FACTORY_API_KEY in .env.local for live Droid SDK."}
             </p>
           </div>
 
           {/* Workspace Config */}
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div className="space-y-1">
-              <label className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+              <label
+                htmlFor="workspace-path-input"
+                className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground"
+              >
                 <FolderGit2 className="size-3" />
                 Workspace Path
               </label>
               <Input
+                id="workspace-path-input"
                 aria-label="Workspace path"
+                spellCheck={false}
+                autoComplete="off"
                 className="h-7 font-mono text-[11px]"
                 value={workspacePath}
                 onChange={(e) => setWorkspacePath(e.target.value)}
@@ -547,10 +579,10 @@ export function WorkspaceShell() {
             <div className="grid grid-cols-1 gap-2">
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                  <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
                     <Cpu className="size-3" />
                     Droid Model
-                  </label>
+                  </span>
                   <span className="font-mono text-[10px] text-muted-foreground">
                     {modelSource === "live" ? "listModels()" : "defaults"}
                   </span>
@@ -574,9 +606,9 @@ export function WorkspaceShell() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-medium text-muted-foreground">
+                <span className="text-[11px] font-medium text-muted-foreground">
                   Autonomy Level
-                </label>
+                </span>
                 <Select
                   aria-label="Autonomy selector"
                   value={autonomy}
@@ -601,11 +633,9 @@ export function WorkspaceShell() {
 
           {/* Universal File-Drop Zone */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Universal File-Drop Router
-              </span>
-            </div>
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
+              Studios &amp; File Drop
+            </span>
             <input
               ref={fileInputRef}
               type="file"
@@ -619,21 +649,21 @@ export function WorkspaceShell() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className={`flex w-full flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed px-3 py-3 text-center transition-colors ${
+              className={`flex w-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed px-3 py-2.5 text-center transition-[background-color,border-color] duration-150 ease-out active:scale-[0.98] ${
                 isDragging
-                  ? "border-primary bg-primary/10"
-                  : "border-sidebar-border bg-background/60 hover:bg-muted/60"
+                  ? "border-foreground bg-accent"
+                  : "border-sidebar-border bg-card hover:bg-accent/60"
               }`}
             >
-              <UploadCloud className="size-4 text-primary" />
+              <UploadCloud className="size-4 text-muted-foreground" />
               <span className="text-xs font-medium">Drop any file or click to upload</span>
               <span className="font-mono text-[10px] text-muted-foreground">
-                PDF · PNG/JPG · WAV/MP3 · MP4 · CSV/XLSX · Code
+                PDF · PNG · WAV · MP4 · CSV · Code
               </span>
             </button>
 
             {/* Quick-Launch Sample Studios */}
-            <div className="grid grid-cols-1 gap-1 pt-1">
+            <nav aria-label="Studio presets" className="grid grid-cols-1 gap-0.5 pt-0.5">
               {SAMPLE_PRESETS.map((preset) => {
                 const Icon = preset.icon;
                 const isCurrent = activeThread?.modality === preset.id;
@@ -642,6 +672,7 @@ export function WorkspaceShell() {
                     key={preset.id}
                     type="button"
                     data-testid={`studio-preset-${preset.id}`}
+                    aria-current={isCurrent ? "page" : undefined}
                     onClick={() =>
                       void runStudioTurn({
                         prompt: preset.prompt,
@@ -649,21 +680,23 @@ export function WorkspaceShell() {
                         titleOverride: preset.label,
                       })
                     }
-                    className={`flex items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition-colors duration-150 ease-out active:scale-[0.98] ${
+                    className={`flex h-8 items-center justify-between rounded-md px-2.5 text-left text-xs font-medium transition-colors duration-150 ease-out active:scale-[0.98] ${
                       isCurrent
-                        ? "bg-accent text-foreground ring-1 ring-border"
-                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                        : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground"
                     }`}
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="flex min-w-0 items-center gap-2">
                       <Icon className="size-3.5 shrink-0" />
-                      {preset.label}
+                      <span className="truncate">{preset.label}</span>
                     </span>
-                    <span className="font-mono text-[10px] opacity-75">{preset.badge}</span>
+                    <span className="ml-2 shrink-0 whitespace-nowrap font-mono text-[10px] opacity-65">
+                      {preset.badge}
+                    </span>
                   </button>
                 );
               })}
-            </div>
+            </nav>
           </div>
 
           <Separator />
@@ -671,8 +704,8 @@ export function WorkspaceShell() {
           {/* Thread History */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Studio Threads ({threads.length})
+              <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground tabular-nums">
+                Threads ({threads.length})
               </span>
               <Button
                 size="icon-xs"
@@ -687,20 +720,23 @@ export function WorkspaceShell() {
               </Button>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {threads.map((thread) => (
                 <button
                   key={thread.id}
                   type="button"
-                  onClick={() => setActiveThreadId(thread.id)}
-                  className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition-colors duration-150 ease-out ${
+                  onClick={() => {
+                    setActiveThreadId(thread.id);
+                    setAgentFeedback(null);
+                  }}
+                  className={`flex h-7 w-full items-center justify-between rounded-md px-2 text-left text-xs font-medium transition-colors duration-150 ease-out ${
                     thread.id === activeThreadId
-                      ? "bg-accent text-accent-foreground"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                      ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                      : "text-muted-foreground hover:bg-sidebar-accent/50 hover:text-foreground"
                   }`}
                 >
                   <span className="truncate">{thread.title}</span>
-                  <span className="ml-2 shrink-0 font-mono text-[10px] opacity-70">
+                  <span className="ml-2 shrink-0 whitespace-nowrap font-mono text-[10px] opacity-65 tabular-nums">
                     {thread.updatedAt}
                   </span>
                 </button>
@@ -712,60 +748,95 @@ export function WorkspaceShell() {
 
       {/* Main Generative-UI Canvas */}
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Top Studio + createAgent() Control Bar */}
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-5 py-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={demoMode ? "secondary" : "default"} className="font-mono text-[11px]">
-              {demoMode ? "DEMO REPLAY" : "LIVE DROID SDK"}
-            </Badge>
+        {/* Compact Single-Row Top Toolbar (48px) */}
+        <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-muted/60 px-2 py-0.5 font-mono text-[10px] font-medium ${
+                demoMode ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400"
+              }`}
+            >
+              <span
+                className={`size-1.5 rounded-full ${
+                  isStreaming
+                    ? "animate-pulse bg-amber-500"
+                    : demoMode
+                      ? "bg-foreground/50"
+                      : "bg-emerald-500"
+                }`}
+              />
+              {demoMode ? "DEMO" : "LIVE"}
+            </span>
             {activeThread && (
-              <span className="text-sm font-semibold tracking-tight">{activeThread.title}</span>
+              <h1 className="truncate text-sm font-semibold tracking-tight">
+                {activeThread.title}
+              </h1>
             )}
-            {streamStatus && (
-              <span className="hidden text-xs text-muted-foreground xl:inline">
-                · {streamStatus}
-              </span>
+            {activeThread && activeThread.toolTrace.length > 0 && (
+              <div className="hidden items-center gap-1.5 overflow-hidden xl:flex">
+                <span className="text-border">·</span>
+                {activeThread.toolTrace.map((t, i) => (
+                  <span
+                    key={`${t.name}-${i}`}
+                    title={t.detail ?? t.name}
+                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                  >
+                    <span
+                      className={`size-1.5 rounded-full ${
+                        t.status === "running"
+                          ? "animate-pulse bg-amber-500"
+                          : t.status === "error"
+                            ? "bg-rose-500"
+                            : "bg-emerald-500"
+                      }`}
+                    />
+                    {t.name}
+                  </span>
+                ))}
+              </div>
             )}
           </div>
 
-          {/* Live createAgent() UI Command Bar */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-2 py-1">
-              <Wand2 className="size-3.5 text-primary" />
+          {/* Integrated Live createAgent() UI Command Bar */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleRunAgentUiCommand();
+              }}
+              className="flex h-7 items-center gap-1.5 rounded-md border border-input bg-background pl-2 pr-1 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30"
+            >
+              <Wand2 className="size-3 shrink-0 text-muted-foreground" />
               <input
                 aria-label="Agent UI control command"
                 data-testid="agent-ui-input"
-                className="w-44 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
+                spellCheck={false}
+                autoComplete="off"
+                className="w-36 bg-transparent text-xs outline-none placeholder:text-muted-foreground lg:w-44"
                 placeholder={
-                  activePreset
-                    ? `Try: "${activePreset.agentHint}"`
-                    : 'Try: "filter to critical"'
+                  activePreset ? `“${activePreset.agentHint}”` : "Drive UI…"
                 }
                 value={agentCommand}
                 onChange={(e) => setAgentCommand(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    void handleRunAgentUiCommand();
-                  }
-                }}
               />
               <Button
+                type="submit"
                 size="xs"
                 variant="secondary"
                 data-testid="agent-ui-run"
                 aria-label="Run UI agent command"
-                onClick={() => void handleRunAgentUiCommand()}
+                className="h-5 px-2 text-[11px]"
               >
-                Drive UI
+                Run
               </Button>
-            </div>
+            </form>
 
             {activePreset && (
               <Button
                 size="xs"
                 variant="outline"
                 data-testid="agent-ui-quick-btn"
+                className="h-7 whitespace-nowrap"
                 onClick={() => void handleRunAgentUiCommand(activePreset.agentHint)}
               >
                 <Play className="size-3" />
@@ -775,55 +846,65 @@ export function WorkspaceShell() {
 
             <Button
               size="xs"
-              variant="ghost"
+              variant={showSnapshotDrawer ? "secondary" : "ghost"}
+              className="h-7 whitespace-nowrap tabular-nums"
               aria-label="Inspect ui-sdk agent snapshot"
+              aria-expanded={showSnapshotDrawer}
               onClick={() => {
                 setAgentControls(getUiSnapshot());
                 setShowSnapshotDrawer((s) => !s);
               }}
             >
               <Terminal className="size-3.5" />
-              {agentControls.length} controls
+              {agentControls.length}
             </Button>
 
             <Button
               size="xs"
-              variant="ghost"
+              variant={showRawOpenUI ? "secondary" : "ghost"}
+              className="h-7 whitespace-nowrap"
               aria-label="Toggle raw OpenUI Lang source"
+              aria-expanded={showRawOpenUI}
               onClick={() => setShowRawOpenUI((v) => !v)}
             >
-              {showRawOpenUI ? "Hide Lang" : "OpenUI Lang"}
+              <Code2 className="size-3.5" />
+              Lang
             </Button>
           </div>
         </header>
 
-        {/* Agent UI Execution Feedback & Snapshot Drawer */}
+        {/* Optional Single Compact Utility Strip (only when feedback or snapshot drawer is open) */}
         {(agentFeedback || showSnapshotDrawer) && (
-          <div className="border-b border-border bg-muted/40 px-5 py-2 space-y-2">
+          <div className="shrink-0 border-b border-border bg-muted/50 px-4 py-1.5 space-y-2">
             {agentFeedback && (
               <div
                 data-testid="agent-ui-feedback"
-                className={`flex items-center justify-between text-xs ${
+                role="status"
+                aria-live="polite"
+                className={`flex items-center justify-between gap-2 text-xs ${
                   agentFeedback.ok
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-amber-600 dark:text-amber-400"
+                    ? "text-emerald-700 dark:text-emerald-400"
+                    : "text-amber-700 dark:text-amber-400"
                 }`}
               >
-                <span className="font-mono">createAgent() → {agentFeedback.text}</span>
+                <span className="truncate font-mono text-[11px]">
+                  createAgent() → {agentFeedback.text}
+                </span>
                 <button
                   type="button"
-                  className="text-[11px] underline"
+                  aria-label="Dismiss agent feedback"
+                  className="relative inline-flex shrink-0 items-center text-muted-foreground hover:text-foreground before:absolute before:-inset-2"
                   onClick={() => setAgentFeedback(null)}
                 >
-                  dismiss
+                  <X className="size-3.5" />
                 </button>
               </div>
             )}
 
             {showSnapshotDrawer && (
-              <div className="max-h-44 overflow-auto rounded-md border border-border bg-background p-2.5 font-mono text-[11px]">
-                <div className="mb-1 text-[10px] font-semibold uppercase text-muted-foreground">
-                  @ui-sdk/react/agent · agent.snapshot() ({agentControls.length} mounted controls)
+              <div className="code-scroll max-h-40 overflow-auto rounded-md border border-border bg-card p-2.5 font-mono text-[11px]">
+                <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.05em] text-muted-foreground tabular-nums">
+                  @ui-sdk/react/agent · agent.snapshot() ({agentControls.length} controls)
                 </div>
                 <pre className="whitespace-pre-wrap text-[11px] text-muted-foreground">
                   {JSON.stringify(
@@ -843,35 +924,9 @@ export function WorkspaceShell() {
           </div>
         )}
 
-        {/* Main Studio Viewport */}
-        <div className="flex-1 overflow-y-auto px-5 py-5">
+        {/* Main Studio Viewport — canvas owns maximum height */}
+        <div className="flex-1 overflow-y-auto px-5 py-4">
           <div className="mx-auto max-w-6xl space-y-4">
-            {/* Tool Trace Pills */}
-            {activeThread && activeThread.toolTrace.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                {activeThread.toolTrace.map((t, i) => (
-                  <Badge
-                    key={`${t.name}-${i}`}
-                    variant={t.status === "error" ? "destructive" : "outline"}
-                    className="gap-1.5 font-mono text-[11px]"
-                  >
-                    <span
-                      className={`size-1.5 rounded-full ${
-                        t.status === "running"
-                          ? "animate-pulse bg-amber-500"
-                          : t.status === "error"
-                            ? "bg-rose-500"
-                            : "bg-emerald-500"
-                      }`}
-                    />
-                    {t.name}
-                    {t.detail ? ` · ${t.detail}` : ""}
-                  </Badge>
-                ))}
-              </div>
-            )}
-
-            {/* OpenUI Lang Renderer */}
             {activeThread?.openuiProgram ? (
               <OpenUIThemeProvider mode={openuiMode}>
                 <div className="openui-canvas" data-testid="openui-canvas">
@@ -882,7 +937,9 @@ export function WorkspaceShell() {
                     onAction={(evt) => {
                       const msg =
                         typeof evt === "object" && evt && "humanFriendlyMessage" in evt
-                          ? String((evt as { humanFriendlyMessage?: string }).humanFriendlyMessage ?? "")
+                          ? String(
+                              (evt as { humanFriendlyMessage?: string }).humanFriendlyMessage ?? "",
+                            )
                           : "";
                       if (msg) {
                         void runStudioTurn({
@@ -895,21 +952,26 @@ export function WorkspaceShell() {
                 </div>
               </OpenUIThemeProvider>
             ) : (
-              <Card className="p-8 text-center">
-                <p className="text-sm font-medium">Drop any file or choose a studio from the left rail</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Factory Droid streams the exact interactive OpenUI studio for PDFs, code diffs, images, audio, video, or CSV datasets.
+              <Card className="surface-raised border-0 p-10 text-center">
+                <p className="text-sm font-medium">
+                  Drop a file or pick a studio from the left rail
                 </p>
+                <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
+                  Factory Droid streams the interactive OpenUI studio for PDFs, code diffs, images,
+                  audio, video, or CSV datasets.
+                </p>
+                {streamStatus && (
+                  <p className="mt-3 font-mono text-[11px] text-muted-foreground">{streamStatus}</p>
+                )}
               </Card>
             )}
 
-            {/* Optional Raw OpenUI Lang Source Inspector */}
             {showRawOpenUI && activeThread?.openuiProgram && (
-              <div className="rounded-lg border border-border bg-muted/40 p-3">
+              <div className="rounded-xl border border-border bg-card p-3">
                 <div className="mb-1.5 font-mono text-[11px] font-semibold text-muted-foreground">
-                  Streamed &amp; Validated OpenUI Lang Program
+                  Validated OpenUI Lang Program
                 </div>
-                <pre className="max-h-72 overflow-auto font-mono text-xs leading-relaxed text-foreground/85">
+                <pre className="code-scroll max-h-72 overflow-auto font-mono text-xs leading-relaxed text-foreground/85">
                   {activeThread.openuiProgram}
                 </pre>
               </div>
@@ -917,15 +979,15 @@ export function WorkspaceShell() {
           </div>
         </div>
 
-        {/* Bottom Command Input */}
-        <footer className="border-t border-border bg-card px-5 py-3">
+        {/* Compact Bottom Prompt Bar */}
+        <footer className="shrink-0 border-t border-border bg-card px-4 py-2.5">
           <form
             onSubmit={handlePromptSubmit}
             className="mx-auto flex max-w-6xl items-center gap-2"
           >
             <Button
               type="button"
-              size="icon"
+              size="icon-sm"
               variant="outline"
               aria-label="Attach file to workspace"
               onClick={() => fileInputRef.current?.click()}
@@ -934,14 +996,22 @@ export function WorkspaceShell() {
             </Button>
             <Input
               aria-label="Ask Factory Droid to generate a studio"
-              className="flex-1"
-              placeholder='Ask Droid anything or drop a file (e.g., "Review checkout git diff", "Profile latency CSV", "Open video studio")...'
+              spellCheck={false}
+              autoComplete="off"
+              className="flex-1 text-base md:text-sm"
+              placeholder="Ask Droid anything or drop a file (e.g., “Review checkout git diff”, “Profile latency CSV”)…"
               value={promptInput}
               onChange={(e) => setPromptInput(e.target.value)}
             />
-            <Button type="submit" disabled={isStreaming} aria-label="Send prompt to Droid">
-              <Send className="size-4" />
-              {isStreaming ? "Streaming..." : "Generate UI"}
+            <Button
+              type="submit"
+              size="sm"
+              disabled={isStreaming}
+              className="active:scale-[0.97] transition-transform duration-150 ease-out"
+              aria-label="Send prompt to Droid"
+            >
+              <Send className="size-3.5" />
+              {isStreaming ? "Streaming…" : "Generate UI"}
             </Button>
           </form>
         </footer>
@@ -949,12 +1019,18 @@ export function WorkspaceShell() {
 
       {/* Drag Overlay */}
       {isDragging && (
-        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-          <div className="rounded-2xl border-2 border-dashed border-primary bg-card px-10 py-8 text-center shadow-xl">
-            <UploadCloud className="mx-auto size-10 text-primary" />
-            <div className="mt-2 text-lg font-semibold">Drop file to launch its OpenUI Studio</div>
+        <div
+          style={{ zIndex: "var(--z-overlay)" }}
+          className="pointer-events-none fixed inset-0 flex items-center justify-center bg-background/85"
+        >
+          <div className="surface-raised rounded-xl border border-dashed border-foreground/40 bg-card px-10 py-8 text-center">
+            <UploadCloud className="mx-auto size-9 text-foreground" />
+            <div className="mt-2 text-base font-semibold">
+              Drop file to launch its OpenUI Studio
+            </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Auto-routed to PdfAnnotator, ImageInspector, AudioWorkbench, VideoStudio, DataWorkbench, or DiffReviewStudio
+              Routed to PdfAnnotator, ImageInspector, AudioWorkbench, VideoStudio, DataWorkbench, or
+              DiffReviewStudio
             </p>
           </div>
         </div>
