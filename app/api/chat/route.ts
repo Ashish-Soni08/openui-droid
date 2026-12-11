@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { buildDemoTurn } from "@/lib/demo-programs";
 import { hasDroidCredentials, runLiveDroidTurn } from "@/lib/droid-runtime";
+import { getDefaultWorkspaceCwd } from "@/lib/workspace-path";
 import type { UploadedFileMetadata } from "@/lib/file-store";
 import type { Modality } from "@/lib/modality-router";
 import {
@@ -92,7 +93,7 @@ export async function POST(request: NextRequest) {
               const liveResult = await runLiveDroidTurn({
                 threadId,
                 prompt: prompt || `Analyze attached file ${body.attachment?.name ?? ""}`,
-                cwd: body.cwd || process.cwd(),
+                cwd: body.cwd || getDefaultWorkspaceCwd(),
                 modelId: body.modelId,
                 autonomy: body.autonomy,
                 attachment: body.attachment,

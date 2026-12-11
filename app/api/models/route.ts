@@ -1,4 +1,5 @@
 import { discoverDroidModels, hasDroidCredentials } from "@/lib/droid-runtime";
+import { getDefaultWorkspaceCwd } from "@/lib/workspace-path";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,6 +10,6 @@ export async function GET() {
     models,
     source,
     hasCredentials: hasDroidCredentials(),
-    defaultWorkspace: process.cwd(),
+    defaultWorkspace: getDefaultWorkspaceCwd(),
   });
 }

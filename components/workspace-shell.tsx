@@ -9,6 +9,8 @@ import { library as openuiLibrary } from "@/src/lib/openui-library";
 import { classifyFile, type Modality } from "@/lib/modality-router";
 import { getUiAgent, getUiSnapshot, runUiAgentCommand } from "@/lib/ui-agent";
 import type { UploadedFileMetadata } from "@/lib/file-store";
+import { DroidInteractionDialog } from "@/components/droid-interaction-dialog";
+import { useDroidInteraction } from "@/hooks/use-droid-interaction";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -191,6 +193,18 @@ export function WorkspaceShell() {
     () => threads.find((t) => t.id === activeThreadId) ?? null,
     [threads, activeThreadId],
   );
+
+  const handleInteractionResolved = React.useCallback((summary: string) => {
+    setAgentFeedback({ ok: true, text: summary });
+  }, []);
+
+  const {
+    interaction: pendingInteraction,
+    error: interactionError,
+    submitting: interactionSubmitting,
+    respond: respondToInteraction,
+    simulate: simulateInteraction,
+  } = useDroidInteraction(activeThreadId ?? undefined, handleInteractionResolved);
 
   // Initialize createAgent() singleton once on client and refresh snapshot periodically
   React.useEffect(() => {
@@ -552,6 +566,30 @@ export function WorkspaceShell() {
                   ? "Live @factory/droid-sdk with in-process MCP tools."
                   : "Add FACTORY_API_KEY in .env.local for live Droid SDK."}
             </p>
+            {demoMode && activeThreadId && (
+              <div className="flex items-center gap-1.5 pt-1">
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  data-testid="simulate-qa-btn"
+                  className="h-6 flex-1 text-[11px]"
+                  onClick={() => void simulateInteraction("question")}
+                >
+                  Mid-Turn Q&amp;A
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  data-testid="simulate-spec-btn"
+                  className="h-6 flex-1 text-[11px]"
+                  onClick={() => void simulateInteraction("spec_approval")}
+                >
+                  Spec Approval
+                </Button>
+              </div>
+            )}
           </div>
 
           {/* Workspace Config */}
@@ -1016,6 +1054,17 @@ export function WorkspaceShell() {
           </form>
         </footer>
       </main>
+
+      {/* Mid-Turn Q&A & Spec Approval Dialog */}
+      {pendingInteraction && (
+        <DroidInteractionDialog
+          key={pendingInteraction.id}
+          interaction={pendingInteraction}
+          error={interactionError}
+          submitting={interactionSubmitting}
+          onRespond={respondToInteraction}
+        />
+      )}
 
       {/* Drag Overlay */}
       {isDragging && (
