@@ -21,6 +21,12 @@ Instead of dumping walls of markdown into a narrow chat column, dropping a file 
 
 Every studio uses `shadcn/ui --base ui-sdk` controls (`Tabs`, `Select`, `Slider`, `Switch`, `Input`, `Button`, `ImageCropper`). The client mounts `createAgent()` from `@ui-sdk/react/agent` so Droid and the top **Agent UI Control** bar can call `agent.snapshot()` and `agent.act({ steps })` to drive filters, tabs, zoom sliders, and page navigation directly.
 
+## Mid-Turn Droid Q&A & Spec Approval
+
+When a live `@factory/droid-sdk/node` session asks clarifying questions (`askUserHandler`) or requests plan sign-off (`permissionHandler` for `ExitSpecMode`), the server parks the turn in `lib/droid-interactions.ts` and surfaces a blocking modal dialog (`components/droid-interaction-dialog.tsx`) via `/api/interactions` long-polling. Answers (including multi-select and custom "Other" notes) or spec decisions (`Approve & Proceed`, `Request Changes`, `Cancel`) resume the Droid session mid-turn.
+
+In **Interactive Demo Mode**, use the **Simulate Q&A** and **Simulate Spec Gate** buttons in the left rail to test the exact same `/api/interactions` flow end-to-end without an API key.
+
 ## Quick Start
 
 ```bash
@@ -31,8 +37,18 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### Pointing Droid at Any Local Repository
+
+`npm run dev` and `npm run start` run through `scripts/launch.mjs` to set `DROID_WORKSPACE_CWD` for the session:
+
+```bash
+npm run dev -- /absolute/path/to/repo     # pass a target repo directly
+DROID_CWD=/path/to/repo npm run dev       # environment override
+npm run dev -- --prompt                   # prompt interactively for a workspace directory
+```
+
 - **Zero-Setup Interactive Demo Mode (default when `FACTORY_API_KEY` is unset):** Explore every studio immediately using bundled samples in `public/samples/` or by dropping your own files onto the workspace.
-- **Live Local Factory Droid Mode:** Copy `.env.example` to `.env.local`, set `FACTORY_API_KEY`, and toggle off Interactive Demo Mode in the left rail to run real `@factory/droid-sdk/node` sessions with in-process SDK MCP tools (`inspect_pdf_file`, `profile_tabular_data`, `media_probe_and_clip`, `repo_git_diff`) and parser-guided OpenUI retry.
+- **Live Local Factory Droid Mode:** Copy `.env.example` to `.env.local`, set `FACTORY_API_KEY`, and toggle off Interactive Demo Mode in the left rail to run real `@factory/droid-sdk/node` sessions with in-process SDK MCP tools (`inspect_pdf_file`, `profile_tabular_data`, `media_probe_and_clip`, `repo_git_diff`), mid-turn Q&A/Spec gates, and parser-guided OpenUI retry.
 
 ## Scripts
 
@@ -40,6 +56,6 @@ Open [http://localhost:3000](http://localhost:3000).
 npm run generate   # Regenerate src/generated/spec.json from src/lib/openui-library.tsx
 npm run typecheck  # TypeScript check
 npm run lint       # ESLint
-npm run test       # Vitest unit tests (modality router, OpenUI validator/retry, agent bridge)
+npm run test       # Vitest unit tests (modality router, OpenUI validator/retry, agent bridge, interaction broker, workspace launcher)
 npm run build      # Production Next.js build
 ```

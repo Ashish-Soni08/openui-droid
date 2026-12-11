@@ -5,13 +5,22 @@ import {
   AutonomyLevel,
   DroidMessageType,
   ToolConfirmationOutcome,
+  ToolConfirmationType,
   createSdkMcpServer,
   createSession,
   listModels,
   resumeSession,
   tool,
+  type ClientAskUserHandler,
+  type ClientPermissionHandler,
   type DroidSession,
 } from "@factory/droid-sdk/node";
+import {
+  cancelDroidInteractions,
+  requestDroidQuestion,
+  requestDroidSpecApproval,
+} from "./droid-interactions";
+import { getDefaultWorkspaceCwd } from "./workspace-path";
 import {
   extractMediaClip,
   extractPdfHeuristic,
@@ -182,20 +191,80 @@ export async function runLiveDroidTurn(input: LiveDroidTurnInput): Promise<{
   retried: boolean;
 }> {
   const existingSessionId = sessionRegistry.get(input.threadId);
-  const mcpServer = buildMultimodalMcpServer(input.cwd || process.cwd());
+  const resolvedCwd = input.cwd || getDefaultWorkspaceCwd();
+  const mcpServer = buildMultimodalMcpServer(resolvedCwd);
+
+  const askUserHandler: ClientAskUserHandler = async ({ questions }) => {
+    input.onStatus?.("Waiting for your answer in the Q&A dialog…");
+    const response = await requestDroidQuestion(
+      input.threadId,
+      {
+        title: "Factory Droid needs your input",
+        questions: questions.map((q) => ({
+          index: q.index,
+          header: q.topic || undefined,
+          question: q.question,
+          options: q.options.map((label, idx) => ({
+            label,
+            description: q.optionDescriptions?.[idx],
+          })),
+          multiSelect: Boolean(q.multiSelect),
+        })),
+      },
+      input.signal,
+    );
+
+    if (response.outcome !== "accepted") {
+      return { answers: [], cancelled: true };
+    }
+
+    return {
+      answers: questions.map((q) => {
+        const picked = response.answers[q.question] ?? [];
+        const customNote = response.notes?.[q.question];
+        const answer = picked.includes("Other") && customNote
+          ? customNote
+          : picked.join(", ") || q.options[0] || "";
+        return { index: q.index, question: q.question, answer };
+      }),
+    };
+  };
+
+  const permissionHandler: ClientPermissionHandler = async ({ toolUses }) => {
+    const specExit = toolUses.find(
+      (item) => item.details.type === ToolConfirmationType.ExitSpecMode,
+    );
+    if (specExit && specExit.details.type === ToolConfirmationType.ExitSpecMode) {
+      input.onStatus?.("Waiting for spec approval…");
+      const decision = await requestDroidSpecApproval(
+        input.threadId,
+        {
+          title: specExit.details.title || "Approve Droid’s proposed plan",
+          planContent: specExit.details.plan,
+        },
+        input.signal,
+      );
+      return decision.outcome === "approved"
+        ? ToolConfirmationOutcome.ProceedOnce
+        : ToolConfirmationOutcome.Cancel;
+    }
+    return ToolConfirmationOutcome.ProceedOnce;
+  };
 
   let session: DroidSession;
   if (existingSessionId) {
     session = await resumeSession(existingSessionId, {
-      permissionHandler: () => ToolConfirmationOutcome.ProceedOnce,
+      askUserHandler,
+      permissionHandler,
     });
   } else {
     session = await createSession({
-      cwd: input.cwd || process.cwd(),
+      cwd: resolvedCwd,
       modelId: input.modelId || undefined,
       autonomyLevel: mapAutonomy(input.autonomy),
       mcpServers: [mcpServer],
-      permissionHandler: () => ToolConfirmationOutcome.ProceedOnce,
+      askUserHandler,
+      permissionHandler,
       systemPrompt: {
         type: "preset",
         preset: "droid",
@@ -251,6 +320,7 @@ export async function runLiveDroidTurn(input: LiveDroidTurnInput): Promise<{
 
     return { openuiProgram: accumulator.finish(), retried };
   } finally {
+    cancelDroidInteractions(input.threadId);
     await session.close();
   }
 }
