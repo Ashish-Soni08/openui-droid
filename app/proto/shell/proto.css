@@ -1,0 +1,346 @@
+/* ============================================================================
+ * Verbatim PICKER.md styles — harness chrome, never adapted to project tokens
+ * ============================================================================ */
+.proto-picker {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.82);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 8px 24px rgba(0, 0, 0, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.12);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.proto-picker-highlight {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  will-change: transform;
+}
+
+/* The slide is enabled only after first paint (data-ready), so load doesn't animate. */
+.proto-picker[data-ready] .proto-picker-highlight {
+  transition:
+    transform 250ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-picker[data-ready] .proto-picker-highlight {
+    transition: none;
+  }
+}
+
+.proto-picker-item {
+  position: relative; /* sits above the highlight */
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font: inherit;
+  cursor: pointer;
+  transition: color 150ms ease-out;
+}
+
+.proto-picker-item:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.proto-picker-item:active {
+  transform: scale(0.97);
+}
+
+.proto-picker-item:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.4);
+  outline-offset: 2px;
+}
+
+.proto-picker-item[data-active] {
+  color: #fff;
+}
+
+.proto-picker-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.proto-picker-replay {
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.proto-picker[data-position="top"] {
+  bottom: auto;
+  top: 24px;
+}
+
+/* ============================================================================
+ * Neutral CONTROLS.md panel — harness chrome, top-right clear of top picker
+ * ============================================================================ */
+.proto-controls-wrap {
+  position: fixed;
+  top: 116px;
+  right: 16px;
+  z-index: 2147483646;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+  -webkit-font-smoothing: antialiased;
+}
+
+.proto-controls-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.82);
+  color: rgba(255, 255, 255, 0.85);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 6px 18px rgba(0, 0, 0, 0.22);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 150ms ease-out, transform 150ms ease-out;
+}
+
+.proto-controls-toggle:hover {
+  color: #fff;
+}
+
+.proto-controls-toggle:active {
+  transform: scale(0.96);
+}
+
+.proto-controls-toggle:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.45);
+  outline-offset: 2px;
+}
+
+.proto-controls-panel {
+  width: 280px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(14, 14, 14, 0.9);
+  color: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.09) inset,
+    0 14px 36px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.proto-controls-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.proto-controls-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.proto-controls-label {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.proto-controls-value {
+  color: rgba(255, 255, 255, 0.95);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.proto-controls-range {
+  width: 100%;
+  accent-color: #fff;
+  cursor: pointer;
+}
+
+.proto-controls-select {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  font-size: 16px;
+}
+
+@media (min-width: 768px) {
+  .proto-controls-select {
+    font-size: 12px;
+  }
+}
+
+.proto-controls-speeds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.proto-controls-speed-btn {
+  height: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.72);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.proto-controls-speed-btn[data-active="true"] {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+
+.proto-controls-copy {
+  height: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.proto-controls-copy:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.proto-controls-copy:active {
+  transform: scale(0.97);
+}
+
+/* ============================================================================
+ * Prototype-scoped motion & CSS-variable bindings (variants 2 & 3 only)
+ * ============================================================================ */
+.proto-root {
+  --proto-duration: 240ms;
+  --proto-speed: 1;
+  --proto-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --proto-blur: 14px;
+  --proto-stage-max-width: 1180px;
+}
+
+@keyframes proto-enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes proto-dock-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.proto-enter {
+  animation-name: proto-enter-up;
+  animation-duration: calc(var(--proto-duration) * var(--proto-speed));
+  animation-timing-function: var(--proto-ease);
+  animation-fill-mode: both;
+}
+
+.proto-dock-surface {
+  -webkit-backdrop-filter: blur(var(--proto-blur)) saturate(1.3);
+  backdrop-filter: blur(var(--proto-blur)) saturate(1.3);
+  animation-name: proto-dock-enter;
+  animation-duration: calc(var(--proto-duration) * var(--proto-speed));
+  animation-timing-function: var(--proto-ease);
+  animation-fill-mode: both;
+}
+
+.proto-drawer-transition {
+  transition-property: transform, opacity;
+  transition-duration: calc(var(--proto-duration) * var(--proto-speed));
+  transition-timing-function: var(--proto-ease);
+}
+
+.proto-stage-container {
+  max-width: var(--proto-stage-max-width);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .proto-card-hover {
+    transition: box-shadow 150ms ease-out, background-color 150ms ease-out;
+  }
+  .proto-card-hover:hover {
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.08),
+      0 2px 6px rgb(0 0 0 / 0.06),
+      0 8px 20px -6px rgb(0 0 0 / 0.08);
+  }
+  .dark .proto-card-hover:hover {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proto-enter,
+  .proto-dock-surface {
+    animation: none !important;
+  }
+  .proto-drawer-transition {
+    transition: none !important;
+  }
+}
